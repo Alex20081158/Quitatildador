@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tilde · restaurador personal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        }
+        body {
+            background: #faf9f6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .app {
+            max-width: 820px;
+            width: 100%;
+            background: white;
+            border-radius: 2.5rem;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.08);
+            padding: 2.5rem 2rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: #1a1a1a;
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .sub {
+            color: #6b6b6b;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            border-left: 3px solid #d4d2cc;
+            padding-left: 1rem;
+        }
+        .seccion {
+            background: #f8f7f4;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid #eae7e1;
+        }
+        .label {
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.03em;
+            color: #8f8d86;
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+        }
+        textarea {
+            width: 100%;
+            background: white;
+            border: 1.5px solid #e0ded9;
+            border-radius: 1.5rem;
+            padding: 1.3rem 1.5rem;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            resize: vertical;
+            font-family: 'Inter', monospace;
+            outline: none;
+            transition: 0.15s;
+        }
+        textarea:focus {
+            border-color: #b9b3a8;
+            box-shadow: 0 0 0 3px rgba(190, 180, 165, 0.15);
+        }
+        .fila-botones {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin: 1.5rem 0 2rem;
+        }
+        button {
+            background: white;
+            border: 1.5px solid #d8d5cf;
+            padding: 0.9rem 2rem;
+            border-radius: 3rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #2b2b2b;
+            cursor: pointer;
+            transition: 0.1s ease;
+            flex: 1 1 auto;
+        }
+        button:hover {
+            background: #f8f6f2;
+            border-color: #c2bcb2;
+        }
+        button.primario {
+            background: #1e1e1e;
+            border-color: #1e1e1e;
+            color: white;
+        }
+        button.primario:hover {
+            background: #333;
+        }
+        .texto-plano-display {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            font-size: 1.8rem;
+            font-weight: 480;
+            line-height: 1.4;
+            word-break: break-word;
+            border: 2px dashed #d2cdc2;
+            color: #2c2c2c;
+            min-height: 120px;
+        }
+        .puntuacion {
+            background: #f0efe9;
+            border-radius: 4rem;
+            padding: 1.3rem 2rem;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .nota-valor {
+            font-size: 2.3rem;
+            font-weight: 500;
+            color: #1d1d1d;
+        }
+        .nota-detalle {
+            color: #5f5b53;
+            font-size: 0.95rem;
+        }
+        .feedback {
+            margin: 1rem 0;
+            color: #2f2b25;
+            font-size: 0.95rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        .reset-icon {
+            background: none;
+            border: none;
+            color: #7d7a72;
+            text-decoration: underline dotted;
+            cursor: pointer;
+        }
+        .palabras-fuera {
+            background: #f0ede8;
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            color: #4a4640;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>tilde · restaura</h1>
+        <div class="sub">tú pones el texto · yo lo "aplano" · tú lo restauras</div>
+
+        <!-- SECCIÓN 1: INGRESAR TEXTO PERSONAL -->
+        <div class="seccion">
+            <div class="label">✎ tu texto original (con tildes y mayúsculas)</div>
+            <textarea id="inputOriginal" placeholder="Escribe cualquier frase... por ejemplo: 'El día está lluvioso y José llegará mañana'" rows="3"></textarea>
+            <div class="fila-botones" style="margin-top: 1rem;">
+                <button id="procesarBtn" class="primario">➜ quitar tildes y mayúsculas</button>
+                <button id="limpiarTodoBtn">↻ empezar de nuevo</button>
+            </div>
+        </div>
+
+        <!-- SECCIÓN 2: TEXTO "APLANADO" (SIN TILDES, SIN MAYÚSCULAS) -->
+        <div style="margin-bottom: 1.5rem;">
+            <div class="label">⬇️ texto sin tildes ni mayúsculas (cópialo o escríbelo abajo)</div>
+            <div id="textoPlano" class="texto-plano-display">—</div>
+        </div>
+
+        <!-- SECCIÓN 3: RESPUESTA DEL USUARIO -->
+        <div class="seccion">
+            <div class="label">✎ tu respuesta (restaura tildes y mayúsculas)</div>
+            <textarea id="userInput" placeholder="Escribe aquí el texto con las tildes y mayúsculas que recuerdes..." rows="3"></textarea>
+        </div>
+
+        <!-- BOTONES DE COMPROBACIÓN -->
+        <div class="fila-botones">
+            <button id="checkBtn" class="primario">✓ comprobar</button>
+            <button id="reiniciarJuegoBtn">↺ reiniciar con este texto</button>
+        </div>
+
+        <!-- PALABRAS FUERA DE TEXTO (opción mayúsculas) -->
+        <div class="palabras-fuera" id="palabrasFueraContainer" style="display: none;">
+            <span style="font-weight:500;">palabras externas (con mayúsculas):</span> 
+            <span id="palabrasFueraList"></span>
+            <button class="reset-icon" id="incluirPalabrasBtn" style="margin-left: 1rem;">incluir en texto</button>
+        </div>
+
+        <!-- PUNTUACIÓN -->
+        <div class="puntuacion">
+            <span class="nota-valor" id="scoreValue">0</span>
+            <span class="nota-detalle" id="scoreDetail">/ aciertos</span>
+        </div>
+        <div class="feedback">
+            <span id="messageText">esperando tu texto original...</span>
+            <button class="reset-icon" id="clearInputBtn">limpiar respuesta</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Elementos del DOM
+            const inputOriginal = document.getElementById('inputOriginal');
+            const textoPlanoDiv = document.getElementById('textoPlano');
+            const userInput = document.getElementById('userInput');
+            const scoreValue = document.getElementById('scoreValue');
+            const scoreDetail = document.getElementById('scoreDetail');
+            const messageText = document.getElementById('messageText');
+            
+            const procesarBtn = document.getElementById('procesarBtn');
+            const checkBtn = document.getElementById('checkBtn');
+            const reiniciarJuegoBtn = document.getElementById('reiniciarJuegoBtn');
+            const limpiarTodoBtn = document.getElementById('limpiarTodoBtn');
+            const clearInputBtn = document.getElementById('clearInputBtn');
+            
+            const palabrasFueraContainer = document.getElementById('palabrasFueraContainer');
+            const palabrasFueraList = document.getElementById('palabrasFueraList');
+            const incluirPalabrasBtn = document.getElementById('incluirPalabrasBtn');
+
+            // Estado actual
+            let fraseCorrecta = "";      // texto original (con tildes y mayúsculas)
+            let frasePlana = "";          // texto sin tildes y minúsculas
+            let palabrasExternas = [];     // palabras que no estaban en el texto original
+
+            // Función para quitar tildes y pasar a minúsculas
+            function normalizarTextoPlano(texto) {
+                return texto
+                    .normalize("NFD")
+                    .replace(/\p{Diacritic}/gu, "")
+                    .toLowerCase();
+            }
+
+            // Función para procesar el texto ingresado por el usuario
+            function procesarTextoOriginal() {
+                const texto = inputOriginal.value.trim();
+                
+                if (texto === '') {
+                    alert('Escribe un texto primero');
+                    return false;
+                }
+
+                // Guardar texto original y su versión plana
+                fraseCorrecta = texto;
+                frasePlana = normalizarTextoPlano(texto);
+                
+                // Mostrar texto plano
+                textoPlanoDiv.textContent = frasePlana;
+                
+                // Limpiar respuesta anterior
+                userInput.value = '';
+                scoreValue.textContent = '0';
+                scoreDetail.innerHTML = '/ aciertos';
+                messageText.textContent = 'texto procesado · ahora restaura tildes y mayúsculas';
+                
+                // Buscar palabras externas (las que el usuario podría poner con mayúsculas)
+                encontrarPalabrasExternas();
+                
+                return true;
+            }
+
+            // Función para encontrar palabras que no están en el texto original
+            function encontrarPalabrasExternas() {
+                // Separar el texto original en palabras (considerando signos de puntuación)
+                const palabrasOriginales = fraseCorrecta.toLowerCase().match(/\b[a-záéíóúüñ]+\b/gi) || [];
+                const palabrasOriginalesSet = new Set(palabrasOriginales.map(p => normalizarTextoPlano(p)));
+                
+                // Lista común de palabras que podrían ponerse con mayúsculas (nombres, etc.)
+                const posiblesExternas = [
+                    "José", "María", "Juan", "Carlos", "Ana", "Luis", "México", "España", 
+                    "Madrid", "Barcelona", "Londres", "París", "Berlín", "Roma",
+                    "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo",
+                    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
+                    "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+                ];
+                
+                palabrasExternas = posiblesExternas.filter(palabra => {
+                    const palabraNormalizada = normalizarTextoPlano(palabra);
+                    return !palabrasOriginalesSet.has(palabraNormalizada);
+                }).slice(0, 5); // Limitamos a 5 para no saturar
+                
+                if (palabrasExternas.length > 0) {
+                    palabrasFueraList.textContent = palabrasExternas.join(' · ');
+                    palabrasFueraContainer.style.display = 'block';
+                } else {
+                    palabrasFueraContainer.style.display = 'none';
+                }
+            }
+
+            // Función para incluir palabras externas en el texto plano
+            function incluirPalabrasExternas() {
+                if (palabrasExternas.length === 0) return;
+                
+                // Añadir las palabras externas al texto plano actual
+                const palabrasExternasMinusculas = palabrasExternas.map(p => normalizarTextoPlano(p));
+                const textoPlanoActual = frasePlana;
+                
+                // Insertar las palabras externas en el texto plano (al final, con espacio)
+                const nuevoTextoPlano = textoPlanaActual + ' ' + palabrasExternasMinusculas.join(' ');
+                frasePlana = nuevoTextoPlano;
+                textoPlanoDiv.textContent = frasePlana;
+                
+                // También actualizamos fraseCorrecta para incluir estas palabras (en minúsculas)
+                // Así no contarán como error si el usuario las pone con mayúsculas
+                fraseCorrecta = fraseCorrecta + ' ' + palabrasExternasMinusculas.join(' ');
+                
+                // Ocultar el contenedor
+                palabrasFueraContainer.style.display = 'none';
+                messageText.textContent = 'palabras externas añadidas al texto';
+            }
+
+            // Función para calcular puntuación
+            function calcularPuntuacion() {
+                if (!fraseCorrecta) {
+                    messageText.textContent = 'primero procesa un texto original';
+                    return;
+                }
+
+                const respuesta = userInput.value;
+                
+                if (respuesta.trim() === '') {
+                    messageText.textContent = 'escribe tu versión con tildes';
+                    scoreValue.textContent = '0';
+                    return;
+                }
+
+                // Normalizamos la respuesta del usuario
+                const respuestaNormalizada = normalizarTextoPlano(respuesta);
+
+                // Verificar que la base coincide
+                if (respuestaNormalizada !== frasePlana) {
+                    // Mostrar diferencias de forma amigable
+                    const lenRespuesta = respuestaNormalizada.length;
+                    const lenFrase = frasePlana.length;
+                    
+                    if (lenRespuesta < lenFrase) {
+                        messageText.textContent = `❌ faltan ${lenFrase - lenRespuesta} caracter(es)`;
+                    } else if (lenRespuesta > lenFrase) {
+                        messageText.textContent = `❌ sobran ${lenRespuesta - lenFrase} caracter(es)`;
+                    } else {
+                        messageText.textContent = '❌ el texto base no coincide (letras diferentes)';
+                    }
+                    
+                    scoreValue.textContent = '0';
+                    return;
+                }
+
+                // Comparar carácter por carácter (tildes y mayúsculas)
+                let aciertos = 0;
+                const len = fraseCorrecta.length;
+
+                for (let i = 0; i < len; i++) {
+                    if (i >= respuesta.length) break;
+                    
+                    if (fraseCorrecta[i] === respuesta[i]) {
+                        aciertos++;
+                    }
+                }
+
+                // Mostrar puntuación
+                scoreValue.textContent = aciertos;
+                scoreDetail.innerHTML = `/${len} aciertos`;
+
+                if (aciertos === len) {
+                    messageText.textContent = '🎉 ¡perfecto! has restaurado todo';
+                } else {
+                    const fallos = len - aciertos;
+                    messageText.textContent = `👍 ${aciertos} de ${len} · ${fallos} por corregir`;
+                }
+            }
+
+            // Función para reiniciar el juego con el texto actual
+            function reiniciarJuego() {
+                if (!fraseCorrecta) {
+                    procesarTextoOriginal();
+                } else {
+                    userInput.value = '';
+                    scoreValue.textContent = '0';
+                    scoreDetail.innerHTML = '/ aciertos';
+                    messageText.textContent = 'inténtalo de nuevo con el mismo texto';
+                }
+            }
+
+            // Función para limpiar todo
+            function limpiarTodo() {
+                inputOriginal.value = '';
+                textoPlanoDiv.textContent = '—';
+                userInput.value = '';
+                fraseCorrecta = '';
+                frasePlana = '';
+                palabrasExternas = [];
+                palabrasFueraContainer.style.display = 'none';
+                scoreValue.textContent = '0';
+                scoreDetail.innerHTML = '/ aciertos';
+                messageText.textContent = 'esperando tu texto original...';
+            }
+
+            // Función para limpiar solo el input de respuesta
+            function limpiarRespuesta() {
+                userInput.value = '';
+                scoreValue.textContent = '0';
+                scoreDetail.innerHTML = fraseCorrecta ? `/${fraseCorrecta.length} aciertos` : '/ aciertos';
+                messageText.textContent = 'respuesta limpiada';
+            }
+
+            // Event Listeners
+            procesarBtn.addEventListener('click', procesarTextoOriginal);
+            
+            checkBtn.addEventListener('click', calcularPuntuacion);
+            
+            reiniciarJuegoBtn.addEventListener('click', reiniciarJuego);
+            
+            limpiarTodoBtn.addEventListener('click', limpiarTodo);
+            
+            clearInputBtn.addEventListener('click', limpiarRespuesta);
+            
+            incluirPalabrasBtn.addEventListener('click', incluirPalabrasExternas);
+
+            // Enter para comprobar (sin Shift para nueva línea)
+            userInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    calcularPuntuacion();
+                }
+            });
+
+            // Si el usuario hace clic en "procesar" con texto vacío
+            inputOriginal.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    e.preventDefault();
+                    procesarTextoOriginal();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
